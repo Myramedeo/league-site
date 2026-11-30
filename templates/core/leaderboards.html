@@ -12,7 +12,7 @@
 
 <div class="grid gap-6 md:grid-cols-3">
 
-    <div class="rounded-2xl border-4 border-[#0F1D16] bg-[#F4EFE1] p-4 text-[#16241B] shadow-lg md:p-6">
+    <div class="rounded-md border-3 border-[#d4cdbc] bg-[#F4EFE1] p-4 text-[#16241B] shadow-lg md:p-6">
         <h2 class="font-display mb-4 border-b-2 border-[#16241B]/20 pb-2 text-lg uppercase tracking-wide">Batting Average</h2>
         <ol class="max-h-[28rem] divide-y divide-[#16241B]/10 overflow-y-auto pr-1 scrollbar-thin">
             {% for leader in batting_leaders %}
@@ -22,7 +22,7 @@
                     <span class="font-medium text-sm">{{ leader.player__first_name }} {{ leader.player__last_name }}</span>
                     {% if leader.team_abbreviation %}<span class="font-scoreboard text-xs text-[#16241B]/60">{{ leader.team_abbreviation }}</span>{% endif %}
                 </span>
-                <span class="font-scoreboard font-semibold mr-1 text-[#8A5A0F] text-sm">{{ leader.batting_average }}</span>
+                <span class="font-scoreboard font-semibold mr-1 text-[#8A5A0F] text-sm">{{ leader.batting_average|floatformat:3 }}</span>
             </li>
             {% empty %}
             <li class="py-6 text-center text-[#16241B]/60">No batting stats yet.</li>
@@ -30,7 +30,7 @@
         </ol>
     </div>
 
-    <div class="rounded-2xl border-4 border-[#0F1D16] bg-[#F4EFE1] p-4 text-[#16241B] shadow-lg md:p-6">
+    <div class="rounded-md border-3 border-[#d4cdbc] bg-[#F4EFE1] p-4 text-[#16241B] shadow-lg md:p-6">
         <h2 class="font-display mb-4 border-b-2 border-[#16241B]/20 pb-2 text-lg uppercase tracking-wide">RBIs</h2>
         <ol class="max-h-[28rem] divide-y divide-[#16241B]/10 overflow-y-auto pr-1 scrollbar-thin">
             {% for leader in rbi_leaders %}
@@ -48,7 +48,7 @@
         </ol>
     </div>
 
-    <div class="rounded-2xl border-4 border-[#0F1D16] bg-[#F4EFE1] p-4 text-[#16241B] shadow-lg md:p-6">
+    <div class="rounded-md border-3 border-[#d4cdbc] bg-[#F4EFE1] p-4 text-[#16241B] shadow-lg md:p-6">
         <h2 class="font-display mb-4 border-b-2 border-[#16241B]/20 pb-2 text-lg uppercase tracking-wide">Runs Scored</h2>
         <ol class="max-h-[28rem] divide-y divide-[#16241B]/10 overflow-y-auto pr-1 scrollbar-thin">
             {% for leader in runs_leaders %}

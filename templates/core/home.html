@@ -52,10 +52,9 @@
         {% if request.user.is_authenticated %}
         <section>
             <div class="grid grid-cols-1 gap-3">
-                <h2 class="font-display mb-4 text-2xl uppercase tracking-wide text-[#F2F0E6]">Administration</h2>
-                <a href="{% url 'admin:index' %}"
-                   class="group rounded-lg border border-[#33493B] bg-[#1B2A22] p-4 transition-colors hover:border-[#E8B23D]">
-                    <p class="font-display uppercase tracking-wide text-[#F2F0E6] group-hover:text-[#E8B23D]">Admin Panel</p>
+                <a href="{% url 'admin:index' %}" class="group flex items-start gap-0.5 hover:text-[#E8B23D] transition-colors">
+                    <h2 class="font-display text-2xl uppercase tracking-wide">Administration</h2>
+                    <i data-lucide="arrow-right" class="mt-1.25 w-6 h-6"></i>
                 </a>
             </div>
         </section>
@@ -131,6 +130,12 @@
             </div>
             <div class="rounded-lg bg-[#F4EFE1] text-[#16241B] p-2 shadow-lg">
                 {% include 'core/_compact_standings.html' %}
+            </div>
+        </section>
+
+        <section>
+            <div class="flex items-start justify-between gap-3">
+                <h2 class="font-display text-2xl uppercase tracking-wide">Select A Season</h2>
             </div>
             <div class="mt-3">
                 {% include 'core/_competition_switcher.html' %}
