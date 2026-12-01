@@ -1,10 +1,10 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin
 from .models import Article
 
-
 @admin.register(Article)
-class ArticleAdmin(admin.ModelAdmin):
-    list_display = ('title', 'slug', 'published_at', 'legacy_article_id')
+class ArticleAdmin(ModelAdmin):
+    list_display = ('title', 'published_at')
     list_filter = ('published_at',)
     search_fields = ('title', 'content')
     prepopulated_fields = {'slug': ('title',)}

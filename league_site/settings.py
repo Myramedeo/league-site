@@ -15,6 +15,7 @@ from pathlib import Path
 
 from decouple import config
 import dj_database_url
+from django.urls import reverse_lazy
 
 # Add apps to path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'apps'))
@@ -61,6 +62,7 @@ AWS_S3_ADDRESSING_STYLE = config('AWS_S3_ADDRESSING_STYLE', default='auto')
 # Application definition
 
 INSTALLED_APPS = [
+    "unfold",
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -116,6 +118,118 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'league_site.wsgi.application'
+
+# Unfold Configuration
+# https://unfold.readthedocs.io/en/latest/configuration.html
+
+UNFOLD = {
+    "SITE_TITLE": "HOBO 55+ Admin",
+    "SITE_HEADER": "HOBO 55+ Division",
+    "SITE_SYMBOL": "sports_baseball",
+
+    "SIDEBAR": {
+        "show_search": False,
+        "show_all_applications": False,
+        "navigation": [
+            {
+                "title": "Notices",
+                "separator": False,
+                "items": [
+                    {
+                        "title": "Announcements",
+                        "icon": "chat_bubble",
+                        "link": reverse_lazy("admin:announcements_announcement_changelist"),
+                    },
+                    {
+                        "title": "Articles",
+                        "icon": "speaker_notes",
+                        "link": reverse_lazy("admin:core_article_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "Schedule",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Upcoming Games",
+                        "icon": "calendar_today",
+                        "link": reverse_lazy("admin:games_game_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "Teams",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Competitions",
+                        "icon": "social_leaderboard",
+                        "link": reverse_lazy("admin:teams_competition_changelist"),
+                    },
+                    {
+                        "title": "Seasons",
+                        "icon": "view_week",
+                        "link": reverse_lazy("admin:teams_season_changelist"),
+                    },
+                    {
+                        "title": "Teams",
+                        "icon": "group",
+                        "link": reverse_lazy("admin:teams_team_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "Players",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Assignments",
+                        "icon": "list",
+                        "link": reverse_lazy("admin:players_roster_changelist"),
+                    },
+                    {
+                        "title": "Players",
+                        "icon": "person_book",
+                        "link": reverse_lazy("admin:players_player_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "Photos",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Photo Albums",
+                        "icon": "photo_album",
+                        "link": reverse_lazy("admin:photos_album_changelist"),
+                    },
+                    {
+                        "title": "Photos",
+                        "icon": "photo",
+                        "link": reverse_lazy("admin:photos_photo_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "Newsletter",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Send Newsletter",
+                        "icon": "mail",
+                        "link": reverse_lazy("admin:newsletter_newslettercampaign_changelist"),
+                    },
+                    {
+                        "title": "Subscribers",
+                        "icon": "groups",
+                        "link": reverse_lazy("admin:newsletter_newslettersubscriber_changelist"),
+                    },
+                ],
+            },
+        ],
+    },
+}
 
 # Resend API Key Configuration
 
