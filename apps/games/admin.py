@@ -1,5 +1,13 @@
-import nested_admin
+from unfold.admin import ModelAdmin
 from django.contrib import admin
+import nested_admin
+
+class UnfoldNestedModelAdmin(
+    ModelAdmin,
+    nested_admin.NestedModelAdmin
+):
+    pass
+
 from .models import Game, GameResult, InningScore
 from stats.admin import BattingStatLineInline
 
@@ -61,7 +69,7 @@ class GameResultInline(nested_admin.NestedStackedInline):
         return False
 
 @admin.register(Game)
-class GameAdmin(nested_admin.NestedModelAdmin):
+class GameAdmin(UnfoldNestedModelAdmin):
     exclude = ("legacy_game_id",)
     
     list_display = (

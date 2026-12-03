@@ -1,4 +1,6 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin, TabularInline
+
 from django.contrib.admin import helpers
 from django.contrib import messages
 from django.http import HttpResponseRedirect
@@ -9,7 +11,7 @@ from .models import Player, PlayerMergeAudit, PlayerRegistration, Roster
 from .services import find_duplicate_players, merge_players, undo_player_merge
 
 
-class RosterInline(admin.TabularInline):
+class RosterInline(TabularInline):
     model = Roster
     extra = 1
 
@@ -80,7 +82,7 @@ def merge_selected_players(modeladmin, request, queryset):
 
 
 @admin.register(Player)
-class PlayerAdmin(admin.ModelAdmin):
+class PlayerAdmin(ModelAdmin):
     list_display = ('last_name', 'first_name', 'jersey_number')
     search_fields = ('first_name', 'last_name')
     inlines = [RosterInline]
@@ -88,7 +90,7 @@ class PlayerAdmin(admin.ModelAdmin):
 
 
 @admin.register(Roster)
-class RosterAdmin(admin.ModelAdmin):
+class RosterAdmin(ModelAdmin):
     list_display = ('player', 'team', 'season', 'show_in_team_list')
     list_filter = ('season', 'team')
 
@@ -104,7 +106,7 @@ def undo_selected_player_merges(modeladmin, request, queryset):
         modeladmin.message_user(request, f'Undid merge: {audit}.', level=messages.SUCCESS)
 
 @admin.register(PlayerRegistration)
-class PlayerRegistrationAdmin(admin.ModelAdmin):
+class PlayerRegistrationAdmin(ModelAdmin):
     list_display = ('player', 'season', 'registered_at',)
     list_filter = ('season',)
     search_fields = ('player__first_name', 'player__last_name',)
@@ -112,7 +114,7 @@ class PlayerRegistrationAdmin(admin.ModelAdmin):
     readonly_fields = ('registered_at',)
 
 @admin.register(PlayerMergeAudit)
-class PlayerMergeAuditAdmin(admin.ModelAdmin):
+class PlayerMergeAuditAdmin(ModelAdmin):
     list_display = ('source_name', 'target_name', 'merged_at', 'merged_by', 'undone_at')
     list_filter = ('undone_at', 'merged_at')
     search_fields = ('source_name', 'target_name')

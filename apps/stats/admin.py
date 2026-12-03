@@ -1,8 +1,10 @@
 import nested_admin
 from django.contrib import admin
+from unfold.admin import ModelAdmin
+
 from .models import BattingStatLine
 
-class BattingStatLineAdmin(admin.ModelAdmin):
+class BattingStatLineAdmin(ModelAdmin):
     list_display = ('player', 'game', 'at_bats', 'hits', 'batting_average')
     list_filter = ('game__season',)
     search_fields = ('player__first_name', 'player__last_name')
