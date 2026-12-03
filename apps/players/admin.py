@@ -5,7 +5,7 @@ from django.http import HttpResponseRedirect
 from django.template.response import TemplateResponse
 from django.urls import reverse
 
-from .models import Player, PlayerMergeAudit, Roster
+from .models import Player, PlayerMergeAudit, PlayerRegistration, Roster
 from .services import find_duplicate_players, merge_players, undo_player_merge
 
 
@@ -103,6 +103,13 @@ def undo_selected_player_merges(modeladmin, request, queryset):
             continue
         modeladmin.message_user(request, f'Undid merge: {audit}.', level=messages.SUCCESS)
 
+@admin.register(PlayerRegistration)
+class PlayerRegistrationAdmin(admin.ModelAdmin):
+    list_display = ('player', 'season', 'registered_at',)
+    list_filter = ('season',)
+    search_fields = ('player__first_name', 'player__last_name',)
+    autocomplete_fields = ('player', 'season')
+    readonly_fields = ('registered_at',)
 
 @admin.register(PlayerMergeAudit)
 class PlayerMergeAuditAdmin(admin.ModelAdmin):

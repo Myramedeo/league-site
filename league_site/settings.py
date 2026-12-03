@@ -193,6 +193,11 @@ UNFOLD = {
                         "icon": "person_book",
                         "link": reverse_lazy("admin:players_player_changelist"),
                     },
+                    {
+                        "title": "Registration",
+                        "icon": "ink_pen",
+                        "link": reverse_lazy("admin:players_playerregistration_changelist"),
+                    },
                 ],
             },
             {

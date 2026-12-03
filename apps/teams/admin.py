@@ -114,6 +114,7 @@ class SeasonAdmin(admin.ModelAdmin):
     list_display = ('year', 'name')
     ordering = ('-year',)
     inlines = (CompetitionInline,)
+    search_fields = ["name"] 
 
 
 @admin.register(Competition)
