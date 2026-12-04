@@ -123,24 +123,50 @@
                     <i data-lucide="arrow-right" class="mt-1.25 w-6 h-6"></i>
                 </a>
             </div>
-            <div class="mb-3">
-                <p class="font-scoreboard mt-1 text-xs uppercase tracking-[0.15em] text-[#8FA090]">
-                    {% if competition %}{{ competition }}{% else %}No competition selected{% endif %}
-                </p>
+            <div class="my-3">
+                {% include 'core/_competition_switcher.html' %}
             </div>
             <div class="rounded-lg bg-[#F4EFE1] text-[#16241B] p-2 shadow-lg">
                 {% include 'core/_compact_standings.html' %}
             </div>
         </section>
 
+        {% if next_season %}
         <section>
             <div class="flex items-start justify-between gap-3">
-                <h2 class="font-display text-2xl uppercase tracking-wide">Select A Season</h2>
+                <div>
+                    <h2 class="font-display text-2xl uppercase tracking-wide">
+                        Player Registrations
+                    </h2>
+                    <p class="font-scoreboard mt-1 text-xs uppercase tracking-[0.15em] text-[#8FA090]">
+                        {{ next_season.year }} Season
+                    </p>
+                </div>
+
+                <span class="shrink-0 rounded-md bg-[#d1d1d1]/15 px-2 py-1 mt-1.25 font-scoreboard text-xs text-[#d1d1d1]">
+                    {{ next_season_registrations|length }}
+                </span>
             </div>
-            <div class="mt-3">
-                {% include 'core/_competition_switcher.html' %}
+
+            <div class="mt-3 overflow-hidden rounded-sm border border-[#33493B] bg-[#1B2A22]">
+                <div class="max-h-64 overflow-y-auto">
+                    {% for registration in next_season_registrations %}
+                    <div class="border-b border-[#33493B] px-4 py-3 last:border-b-0">
+                        <p class="text-sm text-[#F2F0E6]">
+                            {{ registration.player.first_name }}
+                            {{ registration.player.last_name }}
+                        </p>
+                    </div>
+                    {% empty %}
+                    <p class="px-4 py-3 text-sm text-[#8FA090]">
+                        No players registered yet.
+                    </p>
+                    {% endfor %}
+                </div>
             </div>
         </section>
+        {% endif %}
+
     </aside>
 </div>
 

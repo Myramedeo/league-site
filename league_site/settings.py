@@ -165,14 +165,14 @@ UNFOLD = {
                 "separator": True,
                 "items": [
                     {
-                        "title": "Competitions",
-                        "icon": "social_leaderboard",
-                        "link": reverse_lazy("admin:teams_competition_changelist"),
-                    },
-                    {
                         "title": "Seasons",
                         "icon": "view_week",
                         "link": reverse_lazy("admin:teams_season_changelist"),
+                    },
+                    {
+                        "title": "Competitions",
+                        "icon": "social_leaderboard",
+                        "link": reverse_lazy("admin:teams_competition_changelist"),
                     },
                     {
                         "title": "Teams",

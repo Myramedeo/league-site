@@ -1,8 +1,7 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from unfold.admin import ModelAdmin, TabularInline
 
 from django.contrib.admin import helpers
-from django.contrib import messages
 from django.http import HttpResponseRedirect
 from django.template.response import TemplateResponse
 from django.urls import reverse
@@ -10,11 +9,22 @@ from django.urls import reverse
 from .models import Player, PlayerMergeAudit, PlayerRegistration, Roster
 from .services import find_duplicate_players, merge_players, undo_player_merge
 
+from django import forms
+from django.db import transaction
+from django.contrib.admin.helpers import ActionForm
+from teams.models import Team
+
 
 class RosterInline(TabularInline):
     model = Roster
     extra = 1
 
+class PlayerRegistrationActionForm(ActionForm):
+    team = forms.ModelChoiceField(
+        queryset=Team.objects.all(),
+        required=False,
+        label="Add players to team",
+    )
 
 @admin.action(description='Find likely duplicate names among the selected players')
 def find_duplicate_selected_players(modeladmin, request, queryset):
@@ -112,6 +122,85 @@ class PlayerRegistrationAdmin(ModelAdmin):
     search_fields = ('player__first_name', 'player__last_name',)
     autocomplete_fields = ('player', 'season')
     readonly_fields = ('registered_at',)
+
+    action_form = PlayerRegistrationActionForm
+    actions = [
+        'create_rosters_from_registrations',
+    ]
+
+    @admin.action(description="Add selected players to a team's roster")
+    def create_rosters_from_registrations(self, request, queryset):
+        team_id = request.POST.get('team')
+
+        try:
+            team = Team.objects.get(pk=team_id)
+        except (Team.DoesNotExist, ValueError, TypeError):
+            self.message_user(
+                request,
+                'Please select a team.',
+                level=messages.ERROR,
+            )
+            return
+
+        # Make sure all selected registrations belong to one season.
+        season_ids = list(
+            queryset.values_list('season_id', flat=True).distinct()
+        )
+
+        if len(season_ids) != 1:
+            self.message_user(
+                request,
+                'Select registrations from exactly one season.',
+                level=messages.ERROR,
+            )
+            return
+
+        season_id = season_ids[0]
+
+        player_ids = list(
+            queryset.values_list('player_id', flat=True).distinct()
+        )
+
+        with transaction.atomic():
+            # Avoid simultaneous assignments to the same team.
+            Team.objects.select_for_update().get(pk=team.pk)
+
+            # Find players who already have a general roster entry.
+            existing_player_ids = set(
+                Roster.objects.filter(
+                    team=team,
+                    season_id=season_id,
+                    competition__isnull=True,
+                    player_id__in=player_ids,
+                ).values_list('player_id', flat=True)
+            )
+
+            rosters_to_create = [
+                Roster(
+                    player_id=player_id,
+                    team=team,
+                    season_id=season_id,
+                    competition=None,
+                    show_in_team_list=True,
+                )
+                for player_id in player_ids
+                if player_id not in existing_player_ids
+            ]
+
+            Roster.objects.bulk_create(
+                rosters_to_create,
+                ignore_conflicts=True,
+            )
+
+        created_count = len(rosters_to_create)
+        skipped_count = len(player_ids) - created_count
+
+        self.message_user(
+            request,
+            f'Added {created_count} player(s) to {team}. '
+            f'Skipped {skipped_count} player(s) already on that roster.',
+            level=messages.SUCCESS,
+        )
 
 @admin.register(PlayerMergeAudit)
 class PlayerMergeAuditAdmin(ModelAdmin):
