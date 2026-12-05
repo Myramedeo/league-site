@@ -11,7 +11,8 @@ from .services import find_duplicate_players, merge_players, undo_player_merge
 
 from django import forms
 from django.db import transaction
-from django.contrib.admin.helpers import ActionForm
+from unfold.forms import ActionForm
+from unfold.widgets import UnfoldAdminSelectWidget
 from teams.models import Team
 
 
@@ -23,7 +24,9 @@ class PlayerRegistrationActionForm(ActionForm):
     team = forms.ModelChoiceField(
         queryset=Team.objects.all(),
         required=False,
-        label="Add players to team",
+        label="",
+        empty_label="Select a team",
+        widget=UnfoldAdminSelectWidget,
     )
 
 @admin.action(description='Find likely duplicate names among the selected players')
