@@ -26,6 +26,7 @@ django-ckeditor-5==0.2.20
 django-nested-admin==4.1.6
 django-storages==1.14.6
 django-tailwind==4.5.0
+django-unfold==0.111.0
 djangorestframework==3.17.1
 drf-spectacular==0.30.0
 faiss-cpu==1.13.2
@@ -61,7 +62,7 @@ numpy==2.4.5
 openai==2.38.0
 packaging==26.2
 pillow==12.3.0
-pillow-heif==1.1.0
+pillow_heif==1.1.0
 playwright==1.62.0
 pluggy==1.6.0
 psycopg2-binary==2.9.12

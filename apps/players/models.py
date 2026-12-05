@@ -48,6 +48,23 @@ class LegacyPlayerIdentity(models.Model):
     def __str__(self):
         return f'{self.source_first_name} {self.source_last_name} ({self.legacy_player_id})'
 
+class PlayerRegistration(models.Model):
+    player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name='registrations')
+    season = models.ForeignKey('teams.Season', on_delete=models.CASCADE, related_name='player_registrations')
+    registered_at = models.DateTimeField(auto_now_add=True)
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ['player__last_name', 'player__first_name']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['player', 'season'],
+                name='unique_player_registration_per_season'
+            )
+        ]
+
+    def __str__(self):
+        return f'{self.player} - {self.season}'
 
 class PlayerMergeAudit(models.Model):
     target_player = models.ForeignKey(

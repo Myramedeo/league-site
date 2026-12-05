@@ -1,8 +1,9 @@
 from django.shortcuts import get_object_or_404, render
-from teams.models import Competition
+from teams.models import Competition, Season
 from games.services import compute_standings
 from stats.services import batting_leaderboard, rbi_leaderboard, runs_leaderboard
 from games.models import Game
+from players.models import PlayerRegistration
 from announcements.models import Announcement
 from .models import Article
 from .utils import get_selected_competition
@@ -66,17 +67,38 @@ def home(request):
     competition = get_selected_competition(request)
     standings_list = compute_standings(competition) if competition else []
     announcements = Announcement.objects.filter(active=True)
+
     today = timezone.localdate()
+
     games = Game.objects.filter(competition=competition).select_related(
         'home_team', 'away_team', 'result'
     ) if competition else Game.objects.none()
+
     upcoming_games = games.filter(date__gte=today, status='TBP').order_by(
         'date', 'scheduled_time'
     )[:3]
+
     recent_games = games.filter(
         date__lte=today,
         status__in=('F', 'W', 'L', 'T', 'FFT'),
     ).order_by('-date', '-scheduled_time')[:3]
+
+    # Find the next season after the currently selected season.
+    current_season = competition.season if competition else None
+
+    next_season = (
+        Season.objects.filter(year__gt=current_season.year).order_by('year').first()
+        if current_season else None
+    )
+
+    # Retrieve registrations for that season.
+    next_season_registrations = (
+        PlayerRegistration.objects.filter(season=next_season)
+        .select_related('player')
+        .order_by('-registered_at')
+        if next_season else PlayerRegistration.objects.none()
+    )
+
     return render(request, 'core/home.html', {
         'competition': competition,
         'standings': standings_list,
@@ -84,6 +106,8 @@ def home(request):
         'upcoming_games': upcoming_games,
         'recent_games': recent_games,
         'all_competitions': Competition.objects.select_related('season'),
+        'next_season': next_season,
+        'next_season_registrations': next_season_registrations,
     })
 
 def article_list(request):

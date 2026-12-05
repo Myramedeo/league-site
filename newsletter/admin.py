@@ -1,4 +1,6 @@
 from django.contrib import admin, messages
+from unfold.admin import ModelAdmin
+
 from django.contrib.admin import helpers
 from django.template.response import TemplateResponse
 from django.urls import reverse
@@ -7,7 +9,7 @@ from .services import get_campaign_recipients, send_newsletter_campaign
 
 
 @admin.register(NewsletterSubscriber)
-class NewsletterSubscriberAdmin(admin.ModelAdmin):
+class NewsletterSubscriberAdmin(ModelAdmin):
     list_display = ('email', 'is_active', 'created_at')
     list_filter = ('is_active', 'created_at')
     search_fields = ('email',)
@@ -15,7 +17,7 @@ class NewsletterSubscriberAdmin(admin.ModelAdmin):
 
 
 @admin.register(NewsletterCampaign)
-class NewsletterCampaignAdmin(admin.ModelAdmin):
+class NewsletterCampaignAdmin(ModelAdmin):
     list_display = ('subject', 'status', 'recipient_count', 'sent_at', 'created_at')
     list_filter = ('status',)
     search_fields = ('subject',)

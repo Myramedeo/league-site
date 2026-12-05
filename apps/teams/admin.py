@@ -1,4 +1,6 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin, TabularInline
+
 from django.contrib import messages
 from django.db import transaction
 from django.http import HttpResponseRedirect
@@ -10,7 +12,7 @@ from players.models import Roster
 from .models import Competition, Season, Team
 
 
-class CompetitionInline(admin.TabularInline):
+class CompetitionInline(TabularInline):
     model = Competition
     extra = 0
     fields = ('name', 'phase', 'source_order', 'expected_team_count')
@@ -110,14 +112,15 @@ def copy_regular_rosters_to_playoffs(modeladmin, request, queryset):
 
 
 @admin.register(Season)
-class SeasonAdmin(admin.ModelAdmin):
+class SeasonAdmin(ModelAdmin):
     list_display = ('year', 'name')
     ordering = ('-year',)
     inlines = (CompetitionInline,)
+    search_fields = ["name"] 
 
 
 @admin.register(Competition)
-class CompetitionAdmin(admin.ModelAdmin):
+class CompetitionAdmin(ModelAdmin):
     exclude = ("expected_team_count", "legacy_division_id")
 
     list_display = ('name', 'season', 'phase', 'source_order')
@@ -127,6 +130,6 @@ class CompetitionAdmin(admin.ModelAdmin):
     actions = [copy_regular_rosters_to_playoffs]
 
 @admin.register(Team)
-class TeamAdmin(admin.ModelAdmin):
+class TeamAdmin(ModelAdmin):
     list_display = ('name',)
     search_fields = ('name',)
