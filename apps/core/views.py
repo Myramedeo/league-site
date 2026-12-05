@@ -95,6 +95,7 @@ def home(request):
     next_season_registrations = (
         PlayerRegistration.objects.filter(season=next_season)
         .select_related('player')
+        .order_by('-registered_at')
         if next_season else PlayerRegistration.objects.none()
     )
 
