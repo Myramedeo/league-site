@@ -71,6 +71,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    "django.contrib.humanize",
     'rest_framework',
     'announcements',
     'teams',
@@ -128,6 +129,8 @@ UNFOLD = {
     "SITE_TITLE": "HOBO 55+ Admin",
     "SITE_HEADER": "HOBO 55+ Division",
     "SITE_SYMBOL": "sports_baseball",
+
+    "DASHBOARD_CALLBACK": "dashboard.callbacks.dashboard_callback",
 
     "SIDEBAR": {
         "show_search": False,

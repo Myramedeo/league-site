@@ -1,0 +1,218 @@
+
+{% extends "admin/base.html" %}
+
+{% load i18n humanize %}
+
+{% block title %}
+    League Dashboard | {{ site_title }}
+{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="px-4 lg:px-8 py-8">
+
+    <div class="mb-8">
+        <h1 class="text-2xl font-semibold">
+            League Dashboard
+        </h1>
+        {% if active_season %}
+            <p class="text-sm text-base-500 mt-1">
+                {{ active_season }}
+            </p>
+        {% endif %}
+    </div>
+
+    {% if not has_season %}
+        <p>No seasons have been created yet.</p>
+    {% else %}
+
+        <!-- Overview cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
+
+            <div class="border rounded-default p-5">
+                <div class="text-sm text-base-500">
+                    Registered Players
+                </div>
+                <div class="text-3xl font-semibold mt-2">
+                    {{ player_stats.registered_players }}
+                </div>
+            </div>
+
+            <div class="border rounded-default p-5">
+                <div class="text-sm text-base-500">
+                    Teams
+                </div>
+                <div class="text-3xl font-semibold mt-2">
+                    {{ team_stats.total_teams }}
+                </div>
+            </div>
+
+            <div class="border rounded-default p-5">
+                <div class="text-sm text-base-500">
+                    Games Played
+                </div>
+                <div class="text-3xl font-semibold mt-2">
+                    {{ game_stats.completed_games }}
+                </div>
+            </div>
+
+            <div class="border rounded-default p-5">
+                <div class="text-sm text-base-500">
+                    Unassigned Players
+                </div>
+                <div class="text-3xl font-semibold mt-2">
+                    {{ player_stats.unassigned_players }}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Competition overview -->
+        <div class="border rounded-default p-5 mb-8">
+            <h2 class="text-lg font-semibold mb-4">
+                Competitions
+            </h2>
+
+            {% for competition in active_season.competitions.all %}
+                <div class="flex justify-between items-center py-3 border-b last:border-0">
+                    <div>
+                        <div class="font-medium">
+                            {{ competition.name }}
+                        </div>
+                        <div class="text-sm text-base-500">
+                            {{ competition.get_phase_display }}
+                        </div>
+                    </div>
+
+                    <div class="text-sm text-base-500">
+                        {{ competition.completed_games }}
+                        / {{ competition.total_games }} games
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-sm text-base-500">
+                    No competitions have been created.
+                </p>
+            {% endfor %}
+        </div>
+
+        <!-- Upcoming games and recent registrations -->
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-8">
+
+            <div class="border rounded-default p-5">
+                <h2 class="text-lg font-semibold mb-4">
+                    Upcoming Games
+                </h2>
+
+                {% for game in game_stats.upcoming_games %}
+                    <div class="py-3 border-b last:border-0">
+                        <div class="font-medium">
+                            {{ game.away_team }}
+                            @
+                            {{ game.home_team }}
+                        </div>
+                        <div class="text-sm text-base-500">
+                            {{ game.date|date:"M j, Y" }}
+                            {% if game.scheduled_time %}
+                                · {{ game.scheduled_time|time:"g:i A" }}
+                            {% endif %}
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="text-sm text-base-500">
+                        No upcoming games.
+                    </p>
+                {% endfor %}
+            </div>
+
+            <div class="border rounded-default p-5">
+                <h2 class="text-lg font-semibold mb-4">
+                    Recent Registrations
+                </h2>
+
+                {% for registration in recent_registrations %}
+                    <div class="py-3 border-b last:border-0">
+                        <div class="font-medium">
+                            {{ registration.player }}
+                        </div>
+                        <div class="text-sm text-base-500">
+                            {{ registration.registered_at|date:"M j, Y" }}
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="text-sm text-base-500">
+                        No registrations yet.
+                    </p>
+                {% endfor %}
+            </div>
+
+        </div>
+
+        <!-- Administrative alerts -->
+        <div class="border rounded-default p-5 mb-8">
+            <h2 class="text-lg font-semibold mb-4">
+                Needs Attention
+            </h2>
+
+            <div class="flex justify-between py-3 border-b">
+                <span>Unassigned Players</span>
+                <strong>
+                    {{ player_stats.unassigned_players }}
+                </strong>
+            </div>
+
+            <div class="flex justify-between py-3">
+                <span>Games Missing Results</span>
+                <strong>
+                    {{ game_stats.missing_results.count }}
+                </strong>
+            </div>
+        </div>
+
+        <!-- Team rosters -->
+        <div class="border rounded-default p-5">
+            <h2 class="text-lg font-semibold mb-4">
+                Team Rosters
+            </h2>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="border-b text-left">
+                            <th class="py-3">Team</th>
+                            <th class="py-3">Primary Players</th>
+                            <th class="py-3">Substitutes</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for team in team_stats.teams %}
+                            <tr class="border-b last:border-0">
+                                <td class="py-3">
+                                    {{ team.team__name }}
+                                </td>
+                                <td class="py-3">
+                                    {{ team.primary_players }}
+                                </td>
+                                <td class="py-3">
+                                    {{ team.substitutes }}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="3" class="py-3">
+                                    No teams found.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    {% endif %}
+</div>
+{% endblock %}
