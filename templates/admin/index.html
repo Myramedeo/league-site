@@ -14,15 +14,40 @@
 {% block content %}
 <div class="px-4 lg:px-8 py-8">
 
-    <div class="mb-8">
-        <h1 class="text-2xl font-semibold">
-            League Dashboard
-        </h1>
-        {% if active_season %}
-            <p class="text-sm text-base-500 mt-1">
-                {{ active_season }}
-            </p>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div>
+            <h1 class="text-2xl font-semibold">
+                League Dashboard
+            </h1>
+
+            {% if active_season %}
+                <p class="text-sm text-base-500 mt-1">
+                    Viewing {{ active_season }}
+                </p>
+            {% endif %}
+        </div>
+
+        {% if seasons %}
+            <form method="get" action="{% url 'admin:index' %}" class="flex items-center gap-2">
+                <select
+                    name="season"
+                    onchange="this.form.submit()"
+                    class="border border-base-200 rounded-default
+                        bg-white dark:bg-base-900
+                        text-sm pl-3 pr-9 py-2"
+                >
+                    {% for season in seasons %}
+                        <option
+                            value="{{ season.pk }}"
+                            {% if season.pk == active_season.pk %}selected{% endif %}
+                        >
+                            {{ season }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </form>
         {% endif %}
+
     </div>
 
     {% if not has_season %}
@@ -76,7 +101,7 @@
                 Competitions
             </h2>
 
-            {% for competition in active_season.competitions.all %}
+            {% for competition in competitions %}
                 <div class="flex justify-between items-center py-3 border-b last:border-0">
                     <div>
                         <div class="font-medium">
