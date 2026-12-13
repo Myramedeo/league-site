@@ -11,6 +11,27 @@
     {% include "unfold/helpers/site_branding.html" %}
 {% endblock %}
 
+{% block extrahead %}
+    {{ block.super }}
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.js"></script>
+    <style>
+        .fc {
+            --fc-border-color: rgb(229 231 235);
+            --fc-button-bg-color: rgb(var(--color-primary-600));
+            --fc-button-border-color: rgb(var(--color-primary-600));
+            --fc-button-hover-bg-color: rgb(var(--color-primary-700));
+        }
+
+        .dark .fc {
+            --fc-border-color: rgb(31 41 55);
+            --fc-page-bg-color: rgb(17 24 39);
+            --fc-neutral-bg-color: rgb(31 41 55);
+            --fc-today-bg-color: rgb(55 65 81);
+            --fc-button-border-color: rgb(70, 80, 95);
+        }
+    </style>
+{% endblock %}
+
 {% block content %}
 <div class="px-4 lg:px-8 py-8">
 
@@ -151,29 +172,34 @@
             <div class="col-span-2 gap-6 mb-8">
 
                 <div class="border-2 border-base-200 dark:border-base-700 rounded-default p-5">
-                    <h2 class="text-lg font-semibold mb-4">
-                        Upcoming Games
+                    <h2 class="text-lg font-semibold mb-2">
+                        Game Schedule
                     </h2>
 
-                    {% for game in game_stats.upcoming_games %}
-                        <div class="py-3 border-b border-dotted border-base-200 dark:border-base-600 last:border-b-0">
-                            <div class="font-medium">
-                                {{ game.away_team }}
-                                @
-                                {{ game.home_team }}
-                            </div>
-                            <div class="text-sm text-base-400">
-                                {{ game.date|date:"M j, Y" }}
-                                {% if game.scheduled_time %}
-                                    · {{ game.scheduled_time|time:"g:i A" }}
-                                {% endif %}
-                            </div>
-                        </div>
-                    {% empty %}
-                        <p class="text-sm text-base-400">
-                            No upcoming games.
-                        </p>
-                    {% endfor %}
+                    <div class="border border-base-200 dark:border-base-800 rounded-default p-6 bg-white dark:bg-base-900 shadow-xs">
+                        <div id="dashboard-calendar"></div>
+                    </div>
+                    
+                    {{ calendar_events|json_script:"calendar-events-data" }}
+                    
+                    <script>
+                        document.addEventListener("DOMContentLoaded", function () {
+                            const calendarEl = document.getElementById("dashboard-calendar");
+                            const eventsData = JSON.parse(document.getElementById("calendar-events-data").textContent);
+
+                            const calendar = new FullCalendar.Calendar(calendarEl, {
+                                initialView: "dayGridMonth",
+                                height: 600,
+                                headerToolbar: {
+                                    left: "prev,next today",
+                                    center: "title",
+                                    right: "dayGridMonth,timeGridWeek,listWeek"
+                                },
+                                events: eventsData,
+                            });
+                            calendar.render();
+                        });
+                    </script>
                 </div>
             </div>
 

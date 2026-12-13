@@ -157,7 +157,7 @@ UNFOLD = {
                 "separator": True,
                 "items": [
                     {
-                        "title": "Upcoming Games",
+                        "title": "Games",
                         "icon": "calendar_today",
                         "link": reverse_lazy("admin:games_game_changelist"),
                     },

@@ -1,4 +1,5 @@
 from teams.models import Season
+from games.models import Game
 
 from .queries import (
     get_active_season,
@@ -22,6 +23,18 @@ def dashboard_callback(request, context):
     if season is None:
         context["has_season"] = False
         return context
+
+    games = Game.objects.filter(season=season)
+    calendar_events = []
+
+    for game in games:
+        calendar_events.append({
+            "title": f"{game.home_team} @ {game.away_team}",
+            "start": game.date.isoformat(),
+            # "url": game.get_absolute_url(),
+        })
+
+    context["calendar_events"] = calendar_events
 
     context.update({
         "has_season": True,
