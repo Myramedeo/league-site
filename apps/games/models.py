@@ -1,6 +1,8 @@
 from django.db import models
 from teams.models import Competition, Team, Season
 
+from django.urls import reverse
+
 class Game(models.Model):
     STATUS_CHOICES = [
         ('F', 'Final'),
@@ -43,6 +45,9 @@ class Game(models.Model):
         from django.core.exceptions import ValidationError
         if self.home_team_id == self.away_team_id:
             raise ValidationError("Home and away team must be different.")
+
+    def get_absolute_url(self):
+        return reverse('admin:games_game_change', args=[self.pk])
 
 
 class GameResult(models.Model):

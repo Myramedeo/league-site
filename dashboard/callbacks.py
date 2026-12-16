@@ -28,11 +28,30 @@ def dashboard_callback(request, context):
     calendar_events = []
 
     for game in games:
-        calendar_events.append({
+        event_info = {
             "title": f"{game.home_team} @ {game.away_team}",
-            "start": game.date.isoformat(),
-            # "url": game.get_absolute_url(),
-        })
+            "start": game.date.isoformat() + ("T" + game.scheduled_time.isoformat() if game.scheduled_time else ""),
+            "url": game.get_absolute_url(),
+        }
+
+        if game.status in ['CAN', 'PPD', 'SPD']:
+            calendar_events.append({
+                **event_info,
+                "backgroundColor": "#707070",
+                "borderColor": "#636363",
+            })
+        elif game.status == 'F':
+            calendar_events.append({
+                **event_info,
+                "backgroundColor": "#16a34a",
+                "borderColor": "#1a9647",
+            })
+        else:
+            calendar_events.append({
+                **event_info,
+                "backgroundColor": "#2d8feb",
+                "borderColor": "#2d81cf",
+            })
 
     context["calendar_events"] = calendar_events
 
