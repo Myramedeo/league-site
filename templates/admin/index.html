@@ -1,0 +1,250 @@
+
+{% extends "admin/base.html" %}
+
+{% load i18n humanize %}
+
+{% block title %}
+    League Dashboard | {{ site_title }}
+{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.js"></script>
+    <style>
+        .fc {
+            --fc-border-color: rgb(229 231 235);
+            --fc-button-bg-color: rgb(var(--color-primary-600));
+            --fc-button-border-color: rgb(var(--color-primary-600));
+            --fc-button-hover-bg-color: rgb(var(--color-primary-700));
+        }
+
+        .dark .fc {
+            --fc-border-color: rgb(31 41 55);
+            --fc-page-bg-color: rgb(17 24 39);
+            --fc-neutral-bg-color: rgb(31 41 55);
+            --fc-today-bg-color: rgb(55 65 81);
+            --fc-button-border-color: rgb(70, 80, 95);
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="px-4 lg:px-8 py-8">
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+            <h1 class="text-2xl font-semibold">
+                League Dashboard
+            </h1>
+
+            {% if active_season %}
+                <p class="text-sm text-base-400 mt-1">
+                    Viewing {{ active_season }}
+                </p>
+            {% endif %}
+        </div>
+
+        {% if seasons %}
+            <form method="get" action="{% url 'admin:index' %}" class="flex items-center gap-2 mt-2">
+                <select
+                    name="season"
+                    onchange="this.form.submit()"
+                    class="border border-base-200 rounded-default
+                        bg-white dark:bg-base-900
+                        text-sm pl-3 pr-9 py-2"
+                >
+                    {% for season in seasons %}
+                        <option
+                            value="{{ season.pk }}"
+                            {% if season.pk == active_season.pk %}selected{% endif %}
+                        >
+                            {{ season }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </form>
+        {% endif %}
+
+    </div>
+
+    {% if not has_season %}
+        <p>No seasons have been created yet.</p>
+    {% else %}
+
+        <div class="grid grid-cols-2 gap-4">
+            <!-- Overview cards -->
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <div class="border-2 border-base-200 dark:border-base-700 rounded-default">
+                    <div class="p-5">
+                        <div class="text-base text-base-400">
+                            Rostered Players
+                        </div>
+                        <div class="text-3xl font-semibold mt-2">
+                            {{ player_stats.rostered_players }}
+                        </div>
+                    </div>
+
+                    <div class="flex border-t-2 border-base-200 dark:border-base-700 px-4 py-3">
+                        <div class="text-base text-base-400">
+                            Unassigned
+                        </div>
+                        <div class="ml-auto text-base font-semibold">
+                            {{ player_stats.unassigned_players }}
+                        </div>
+                    </div>
+
+                    <div class="flex border-t-2 border-base-200 dark:border-base-700 px-4 py-3">
+                        <div class="text-base text-base-400">
+                            Pre-Registered
+                        </div>
+                        <div class="ml-auto text-base font-semibold">
+                            {{ player_stats.registered_players }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-2 border-base-200 dark:border-base-700 rounded-default">
+                    <div class="p-5">
+                        <div class="text-base text-base-400">
+                            Total Games
+                        </div>
+                        <div class="text-3xl font-semibold mt-2">
+                            {{ game_stats.total_games }}
+                        </div>
+                    </div>
+
+                    <div class="flex border-t-2 border-base-200 dark:border-base-700 px-4 py-3">
+                        <div class="text-base text-base-400">
+                            Completed
+                        </div>
+                        <div class="ml-auto text-base font-semibold">
+                            {{ game_stats.completed_games }}
+                        </div>
+                    </div>
+
+                    <div class="flex border-t-2 border-base-200 dark:border-base-700 px-4 py-3">
+                        <div class="text-base text-base-400">
+                            Remaining
+                        </div>
+                        <div class="ml-auto text-base font-semibold">
+                            {{ game_stats.remaining_games }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Competition overview -->
+            <div class="border-2 border-base-200 dark:border-base-700 rounded-default p-5 mb-8">
+                <h2 class="text-xl font-semibold mb-2">
+                    Competitions
+                </h2>
+
+                {% for competition in competitions %}
+                    <div class="flex justify-between items-center py-3 border-b border-dotted border-base-200 dark:border-base-600 last:border-b-0">
+                        <div>
+                            <div class="font-medium">
+                                {{ competition.name }}
+                            </div>
+                            <div class="text-sm text-base-400">
+                                {{ competition.get_phase_display }}
+                            </div>
+                        </div>
+
+                        <div class="text-sm text-base-400">
+                            {{ competition.completed_games }}
+                            / {{ competition.total_games }} games
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="text-sm text-base-400">
+                        No competitions have been created.
+                    </p>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-3 gap-4">
+            <!-- Upcoming games and recent registrations -->
+            <div class="col-span-2 gap-6 mb-8">
+
+                <div class="border-2 border-base-200 dark:border-base-700 rounded-default p-5">
+                    <h2 class="text-lg font-semibold mb-2">
+                        Game Schedule
+                    </h2>
+
+                    <div class="border border-base-200 dark:border-base-800 rounded-default p-6 bg-white dark:bg-base-900 shadow-xs">
+                        <div id="dashboard-calendar"></div>
+                    </div>
+                    
+                    {{ calendar_events|json_script:"calendar-events-data" }}
+                    
+                    <script>
+                        document.addEventListener("DOMContentLoaded", function () {
+                            const calendarEl = document.getElementById("dashboard-calendar");
+                            const eventsData = JSON.parse(document.getElementById("calendar-events-data").textContent);
+
+                            const calendar = new FullCalendar.Calendar(calendarEl, {
+                                initialView: "dayGridMonth",
+                                height: 600,
+                                headerToolbar: {
+                                    left: "prev,next today",
+                                    center: "title",
+                                    right: "dayGridMonth,timeGridWeek,listWeek"
+                                },
+                                events: eventsData,
+                            });
+                            calendar.render();
+                        });
+                    </script>
+                </div>
+            </div>
+
+            <!-- Team rosters -->
+            <div class="border-2 border-base-200 dark:border-base-700 rounded-default p-5">
+                <h2 class="text-lg font-semibold mb-4">
+                    Team Rosters
+                </h2>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b-2 border-base-100 dark:border-base-500 text-left">
+                                <th class="py-3">Team</th>
+                                <th class="py-3">Players</th>
+                                <th class="py-3">Substitutes</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for team in team_stats.teams %}
+                                <tr class="border-b border-base-200 dark:border-base-600 last:border-b-0">
+                                    <td class="py-3">
+                                        {{ team.team__name }}
+                                    </td>
+                                    <td class="py-3">
+                                        {{ team.primary_players }}
+                                    </td>
+                                    <td class="py-3">
+                                        {{ team.substitutes }}
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="3" class="py-3">
+                                        No teams found.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    {% endif %}
+</div>
+{% endblock %}
