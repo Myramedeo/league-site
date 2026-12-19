@@ -2,7 +2,7 @@ from django.contrib import admin
 from unfold.admin import ModelAdmin, TabularInline
 
 from django.contrib import messages
-from django.db import transaction
+from django.db import transaction, models
 from django.http import HttpResponseRedirect
 from django.template.response import TemplateResponse
 from django.urls import reverse
@@ -128,6 +128,17 @@ class CompetitionAdmin(ModelAdmin):
     search_fields = ('name',)
     ordering = ('-season__year', 'source_order', 'name')
     actions = [copy_regular_rosters_to_playoffs]
+
+    def get_changeform_initial_data(self, request):
+        initial = super().get_changeform_initial_data(request)
+
+        highest_order = Competition.objects.aggregate(
+            models.Max("source_order")
+        )["source_order__max"]
+
+        initial["source_order"] = (highest_order or 0) + 1
+
+        return initial
 
 @admin.register(Team)
 class TeamAdmin(ModelAdmin):

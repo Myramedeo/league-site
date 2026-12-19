@@ -8,7 +8,7 @@ class UnfoldNestedModelAdmin(
 ):
     pass
 
-from .models import Game, GameResult, InningScore
+from .models import Game, GameResult, InningScore, Season, Competition
 from stats.admin import BattingStatLineInline
 
 from django.forms.models import BaseInlineFormSet
@@ -81,3 +81,25 @@ class GameAdmin(UnfoldNestedModelAdmin):
         'home_team',
         'season'
     )
+
+    def get_changeform_initial_data(self, request):
+        initial = super().get_changeform_initial_data(request)
+
+        # Default to the most recent season
+        season = Season.objects.order_by("-year").first()
+
+        if season:
+            initial["season"] = season.pk
+
+        # Default to the most recent competition
+        competition = (
+            Competition.objects
+            .filter(season=season)
+            .order_by("-source_order")
+            .first()
+        )
+
+        if competition:
+            initial["competition"] = competition.pk
+
+        return initial
